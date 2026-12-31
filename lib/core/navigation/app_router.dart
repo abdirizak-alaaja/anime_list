@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/anime_details/screens/anime_details_screen.dart';
 import '../../features/character/screens/character_profile_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
 import '../../shared/models/anime.dart';
 import '../../shared/models/anime_character.dart';
 
@@ -44,5 +45,11 @@ abstract final class AppRouter {
             CharacterProfileScreen(malId: preview.malId, preview: preview),
       ),
     );
+  }
+
+  /// Opens the signed-in user's own profile.
+  static Future<void> openProfile(BuildContext context) {
+    return Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
   }
 }

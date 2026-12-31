@@ -8,6 +8,7 @@ import '../../../shared/widgets/anime_card.dart';
 import '../../../shared/widgets/anime_grid.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/poster_hero.dart';
+import '../../../shared/widgets/account_button.dart';
 import '../../../shared/widgets/theme_mode_button.dart';
 import '../models/favorite_entry.dart';
 import '../repositories/favorites_repository.dart';
@@ -30,7 +31,7 @@ class FavoritesScreen extends StatelessWidget {
                 : 'Favorites (${favorites.count})',
           ),
         ),
-        actions: const [ThemeModeButton()],
+        actions: const [AccountButton(), ThemeModeButton()],
       ),
       body: ListenableBuilder(
         listenable: favorites,
@@ -70,6 +71,7 @@ class _FavoriteTile extends StatelessWidget {
 
   Future<void> _remove(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    if (!await ensureSignedIn(context)) return;
     final removed = await favorites.remove(entry.malId);
     if (removed == null) return;
     messenger

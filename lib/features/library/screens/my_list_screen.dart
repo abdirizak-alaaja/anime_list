@@ -5,6 +5,7 @@ import '../../../core/di/app_scope.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../shared/widgets/message_view.dart';
 import '../../../shared/widgets/poster_hero.dart';
+import '../../../shared/widgets/account_button.dart';
 import '../../../shared/widgets/theme_mode_button.dart';
 import '../models/library_entry.dart';
 import '../models/library_sort.dart';
@@ -60,6 +61,7 @@ class _MyListScreenState extends State<MyListScreen> {
                 ),
             ],
           ),
+          const AccountButton(),
           const ThemeModeButton(),
         ],
         // Tabs get their own strip so labels stay legible on the blue
@@ -114,12 +116,14 @@ class _StatusList extends StatelessWidget {
   final WatchStatus? status;
 
   Future<void> _changeStatus(BuildContext context, LibraryEntry entry) async {
+    if (!await ensureSignedIn(context) || !context.mounted) return;
     final status = await showStatusPicker(context, current: entry.status);
     if (status != null) await library.setStatus(entry.malId, status);
   }
 
   Future<void> _remove(BuildContext context, LibraryEntry entry) async {
     final messenger = ScaffoldMessenger.of(context);
+    if (!await ensureSignedIn(context)) return;
     await library.remove(entry.malId);
     messenger
       ..hideCurrentSnackBar()
@@ -176,8 +180,10 @@ class _StatusList extends StatelessWidget {
             ),
             heroTag: heroTag,
             onStatusTap: () => _changeStatus(context, entry),
-            onEpisodesChanged: (value) =>
-                library.setEpisodesWatched(entry.malId, value),
+            onEpisodesChanged: (value) async {
+              if (!await ensureSignedIn(context)) return;
+              await library.setEpisodesWatched(entry.malId, value);
+            },
           ),
         );
       },

@@ -5,6 +5,7 @@ import '../../../core/di/app_scope.dart';
 import '../../../shared/models/anime.dart';
 import 'episode_stepper.dart';
 import 'status_picker.dart';
+import '../../../shared/widgets/account_button.dart';
 
 /// "Add to list" button, or status + episode progress controls once the
 /// anime is in the library.
@@ -25,6 +26,7 @@ class LibraryPanel extends StatelessWidget {
         if (entry == null) {
           return FilledButton.icon(
             onPressed: () async {
+              if (!await ensureSignedIn(context) || !context.mounted) return;
               final status = await showStatusPicker(context);
               if (status != null) await library.add(anime, status: status);
             },
@@ -51,6 +53,10 @@ class LibraryPanel extends StatelessWidget {
                     StatusChip(
                       status: entry.status,
                       onTap: () async {
+                        if (!await ensureSignedIn(context) ||
+                            !context.mounted) {
+                          return;
+                        }
                         final status = await showStatusPicker(
                           context,
                           current: entry.status,
@@ -76,8 +82,10 @@ class LibraryPanel extends StatelessWidget {
                     EpisodeStepper(
                       watched: entry.episodesWatched,
                       total: entry.totalEpisodes,
-                      onChanged: (value) =>
-                          library.setEpisodesWatched(anime.malId, value),
+                      onChanged: (value) async {
+                        if (!await ensureSignedIn(context)) return;
+                        await library.setEpisodesWatched(anime.malId, value);
+                      },
                     ),
                   ],
                 ),
@@ -100,6 +108,7 @@ class LibraryPanel extends StatelessWidget {
 
   Future<void> _confirmRemove(BuildContext context) async {
     final library = AppScope.of(context).library;
+    if (!await ensureSignedIn(context) || !context.mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

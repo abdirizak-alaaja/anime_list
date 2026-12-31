@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/models/anime.dart';
+import '../../../shared/widgets/account_button.dart';
 
 /// Heart toggle for an anime; rebuilds when favorites change.
 class FavoriteButton extends StatelessWidget {
@@ -25,6 +26,7 @@ class FavoriteButton extends StatelessWidget {
           tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
           isSelected: isFavorite,
           onPressed: () async {
+            if (!await ensureSignedIn(context)) return;
             final added = await favorites.toggle(anime);
             if (!context.mounted) return;
             ScaffoldMessenger.of(context)

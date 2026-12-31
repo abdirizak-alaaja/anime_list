@@ -15,3 +15,5 @@ test
 README.md
 Dockerfile
 .dockerignore
+
+*firebase-adminsdk*.json

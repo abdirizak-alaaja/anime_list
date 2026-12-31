@@ -6,6 +6,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../shared/models/anime.dart';
 import '../../../shared/widgets/about_button.dart';
 import '../../../shared/widgets/poster_hero.dart';
+import '../../../shared/widgets/account_button.dart';
 import '../../../shared/widgets/theme_mode_button.dart';
 import '../controllers/featured_controller.dart';
 import '../controllers/home_controller.dart';
@@ -88,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SliverAppBar(
               pinned: true,
               title: _AppTitle(),
-              actions: [AboutButton(), ThemeModeButton()],
+              actions: [AccountButton(), AboutButton(), ThemeModeButton()],
             ),
             SliverToBoxAdapter(
               child: FeaturedBanner(controller: _featured, onTap: _openAnime),

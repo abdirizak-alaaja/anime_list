@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/sync/remote_collection.dart';
+import '../../../core/sync/remote_mirror.dart';
 import '../../../shared/models/anime.dart';
 import '../../../shared/models/anime_snapshot.dart';
 import '../data/library_storage.dart';
 import '../models/library_entry.dart';
 import '../models/watch_status.dart';
 
-/// The user's anime list, persisted locally and available offline.
+/// The user's anime list, persisted locally and available offline, and
+/// synced to the cloud while a remote collection is attached.
 ///
 /// Status and progress follow MyAnimeList's conventions:
 /// - marking Completed fills in all episodes (when the total is known);
@@ -23,6 +26,35 @@ class LibraryRepository extends ChangeNotifier {
   final LibraryStorage _storage;
   final DateTime Function() _now;
   final Map<int, LibraryEntry> _entries = {};
+
+  late final _mirror = RemoteMirror<LibraryEntry>(
+    entries: _entries,
+    idOf: (entry) => entry.malId,
+    encode: (entry) => entry.toJson(),
+    decode: LibraryEntry.fromJson,
+    onChanged: () {
+      notifyListeners();
+      _persist();
+    },
+  );
+
+  /// Starts syncing with the signed-in user's cloud list; see
+  /// [RemoteMirror.attach].
+  void attachRemote(
+    RemoteCollection remote, {
+    required bool uploadLocal,
+    void Function()? onSynced,
+  }) => _mirror.attach(remote, uploadLocal: uploadLocal, onSynced: onSynced);
+
+  void detachRemote() => _mirror.detach();
+
+  /// Empties this device's copy without touching the cloud.
+  Future<void> clearLocal() async {
+    if (_entries.isEmpty) return;
+    _entries.clear();
+    notifyListeners();
+    await _persist();
+  }
 
   /// All entries, most recently updated first.
   List<LibraryEntry> get entries =>
@@ -62,6 +94,7 @@ class LibraryRepository extends ChangeNotifier {
   Future<void> remove(int malId) async {
     if (_entries.remove(malId) == null) return;
     notifyListeners();
+    _mirror.delete(malId);
     await _persist();
   }
 
@@ -137,6 +170,7 @@ class LibraryRepository extends ChangeNotifier {
   Future<void> _put(LibraryEntry entry) async {
     _entries[entry.malId] = entry;
     notifyListeners();
+    _mirror.put(entry);
     await _persist();
   }
 
